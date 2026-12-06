@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Website scraper | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <h1 class="h2 mb-1">Restaurant website scraper</h1>
+    <p class="text-secondary mb-4">Robots.txt is checked before a website is fetched. Leave the URL blank to use the local sample.</p>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3 align-items-end" method="post" action="{{ url_for('scraper_page') }}">
+                <div class="col-md-9">
+                    <label class="form-label" for="scraper-url">Website URL (optional)</label>
+                    <input class="form-control" id="scraper-url" name="url" type="url"
+                           value="{{ url }}" placeholder="https://example.com/restaurant">
+                </div>
+                <div class="col-md-3"><button class="btn btn-success w-100" type="submit">Scrape website</button></div>
+            </form>
+        </div>
+    </section>
+
+    {% if result %}
+        {% if result.save_error %}
+            <div class="alert alert-warning">{{ result.save_error }}</div>
+        {% endif %}
+        <section class="card mb-4">
+            <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Restaurant information</h2></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    {% for key, value in result.restaurant.items() %}
+                        <dt class="col-sm-3 text-capitalize">{{ key.replace("_", " ") }}</dt><dd class="col-sm-9">{{ value }}</dd>
+                    {% else %}
+                        <dd>No restaurant information was found.</dd>
+                    {% endfor %}
+                </dl>
+            </div>
+        </section>
+
+        <section class="card mb-4">
+            <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Menu</h2></div>
+            {% if result.menu %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Item</th><th>Description</th><th>Price</th></tr></thead>
+                        <tbody>{% for item in result.menu %}<tr><td>{{ item.name }}</td><td>{{ item.description }}</td><td>{{ item.price }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card-body"><p class="mb-0 text-secondary">No menu items were found.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="card mb-4">
+            <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Food safety guidelines</h2></div>
+            {% if result.food_safety_guidelines %}
+                <ul class="list-group list-group-flush">{% for guideline in result.food_safety_guidelines %}<li class="list-group-item">{{ guideline }}</li>{% endfor %}</ul>
+            {% else %}
+                <div class="card-body"><p class="mb-0 text-secondary">No guidelines were found.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <div class="card-body">
+                <p class="mb-1"><strong>Source:</strong> {{ result.source }}</p>
+                <p class="mb-0"><strong>Message:</strong> {{ result.message }}</p>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

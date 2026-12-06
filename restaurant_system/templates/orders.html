@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Orders | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Orders</h1>
+            <p class="text-secondary mb-0">Review bills and process order statuses.</p>
+        </div>
+        <form method="post" action="{{ url_for('process_next_order') }}">
+            <button class="btn btn-success" type="submit">Process next order</button>
+        </form>
+    </div>
+
+    <section class="card">
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Placed</th>
+                            <th>Restaurant</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>{{ order.id }}</td>
+                                <td>{{ order.created_at }}</td>
+                                <td>{{ order.restaurant_name }}</td>
+                                <td>{{ order.customer_name }}</td>
+                                <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                                <td>
+                                    <span class="badge text-bg-{% if order.status == 'Cancelled' %}secondary{% elif order.status == 'Billed' %}success{% else %}primary{% endif %}">
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% if order.status in ["Placed", "Preparing", "Served"] %}
+                                            <form method="post" action="{{ url_for('advance_order', order_id=order.id) }}">
+                                                <button class="btn btn-sm btn-outline-success" type="submit">
+                                                    Advance status
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="{{ url_for('order_bill', order_id=order.id) }}">View bill</a>
+                                        {% if order.status == "Placed" %}
+                                            <form method="post" action="{{ url_for('cancel_placed_order', order_id=order.id) }}">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body">
+                <p class="text-secondary mb-0">No orders have been placed yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

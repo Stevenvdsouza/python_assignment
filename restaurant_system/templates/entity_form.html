@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">{{ title }}</h1>
+        <p class="text-secondary mb-0">Fields marked required must be filled in.</p>
+    </div>
+
+    {% if errors %}
+        <div class="alert alert-danger" role="alert">
+            <p class="fw-semibold mb-1">Please correct the following:</p>
+            <ul class="mb-0">
+                {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="card form-card" method="post">
+        <div class="card-body">
+            {% if entity == "restaurants" %}
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name *</label>
+                    <input class="form-control" id="name" name="name" required value="{{ values.get('name', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="address">Address</label>
+                    <input class="form-control" id="address" name="address" value="{{ values.get('address', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" id="phone" name="phone" value="{{ values.get('phone', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ values.get('email', '') }}">
+                </div>
+            {% elif entity == "menu-items" %}
+                <div class="mb-3">
+                    <label class="form-label" for="restaurant_id">Restaurant *</label>
+                    <select class="form-select" id="restaurant_id" name="restaurant_id" required>
+                        <option value="">Choose a restaurant</option>
+                        {% for restaurant in restaurants %}
+                            <option value="{{ restaurant.id }}"
+                                {% if values.get('restaurant_id', 0)|int == restaurant.id %}selected{% endif %}>
+                                {{ restaurant.name }} (ID {{ restaurant.id }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="name">Menu item name *</label>
+                    <input class="form-control" id="name" name="name" required value="{{ values.get('name', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="price">Price (₹) *</label>
+                    <input class="form-control" id="price" name="price" type="number" min="0" step="0.01" required value="{{ values.get('price', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="3">{{ values.get('description', '') }}</textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" id="available" name="available" type="checkbox"
+                           {% if values.get('available', True) %}checked{% endif %}>
+                    <label class="form-check-label" for="available">Available for ordering</label>
+                </div>
+            {% elif entity == "customers" %}
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name *</label>
+                    <input class="form-control" id="name" name="name" required value="{{ values.get('name', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="phone">Indian phone (10 digits) *</label>
+                    <input class="form-control" id="phone" name="phone" inputmode="numeric" required value="{{ values.get('phone', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ values.get('email', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="address">Address</label>
+                    <input class="form-control" id="address" name="address" value="{{ values.get('address', '') }}">
+                </div>
+            {% else %}
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name *</label>
+                    <input class="form-control" id="name" name="name" required value="{{ values.get('name', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" id="phone" name="phone" value="{{ values.get('phone', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ values.get('email', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="address">Address</label>
+                    <input class="form-control" id="address" name="address" value="{{ values.get('address', '') }}">
+                </div>
+            {% endif %}
+        </div>
+        <div class="card-footer bg-white d-flex gap-2">
+            <button class="btn btn-success" type="submit">Save</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('manage_entity', entity=entity) }}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

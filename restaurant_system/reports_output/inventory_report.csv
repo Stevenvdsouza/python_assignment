@@ -1,0 +1,16 @@
+id,name,quantity,unit,supplier_id,reorder_level,supplier_name,supplier_phone,low_stock
+11,Basil,4.0,kg,1,1.0,Fresh Fields Produce,9876510001,False
+12,Cooking oil,40.0,litre,2,8.0,Golden Grain Wholesale,9876510002,False
+14,Lentils,30.0,kg,2,6.0,Golden Grain Wholesale,9876510002,False
+9,Lettuce,12.0,kg,1,3.0,Fresh Fields Produce,9876510001,False
+15,Mango,25.0,kg,1,5.0,Fresh Fields Produce,9876510001,False
+7,Milk,50.0,litre,3,10.0,Dairy Daily,9876510003,False
+13,Mixed vegetables,35.0,kg,1,7.0,Fresh Fields Produce,9876510001,False
+10,Mozzarella,20.0,kg,3,4.0,Dairy Daily,9876510003,False
+5,Onion,30.0,kg,1,6.0,Fresh Fields Produce,9876510001,False
+1,Paneer,25.0,kg,3,5.0,Dairy Daily,9876510003,False
+3,Potato,40.0,kg,1,8.0,Fresh Fields Produce,9876510001,False
+2,Rice,80.0,kg,2,15.0,Golden Grain Wholesale,9876510002,False
+4,Tomato,35.0,kg,1,8.0,Fresh Fields Produce,9876510001,False
+6,Wheat flour,45.0,kg,2,10.0,Golden Grain Wholesale,9876510002,False
+8,Yogurt,25.0,kg,3,5.0,Dairy Daily,9876510003,False

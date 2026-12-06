@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <h1 class="h2 mb-1">Inventory</h1>
+    <p class="text-secondary mb-4">Track ingredient quantities and restock safely.</p>
+
+    <section class="card mb-4" aria-labelledby="stock-heading">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0" id="stock-heading">Ingredient stock</h2>
+        </div>
+        {% if ingredients %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>ID</th><th>Ingredient</th><th>Quantity</th><th>Reorder level</th><th>Supplier</th><th>Restock</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for ingredient in ingredients %}
+                            <tr class="{% if ingredient.id in low_stock_ids %}table-warning{% endif %}">
+                                <td>{{ ingredient.id }}</td>
+                                <td>{{ ingredient.name }}</td>
+                                <td>{{ ingredient.quantity }} {{ ingredient.unit }}</td>
+                                <td>{{ ingredient.reorder_level }} {{ ingredient.unit }}</td>
+                                <td>{{ ingredient.supplier_name or "No supplier assigned" }}</td>
+                                <td>
+                                    <form class="d-flex gap-2" method="post" action="{{ url_for('restock_inventory') }}">
+                                        <input type="hidden" name="ingredient_id" value="{{ ingredient.id }}">
+                                        <label class="visually-hidden" for="restock-{{ ingredient.id }}">Amount to add</label>
+                                        <input class="form-control form-control-sm quantity-input"
+                                               id="restock-{{ ingredient.id }}" name="quantity"
+                                               type="number" min="0.001" step="any" required>
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Restock</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body"><p class="mb-0 text-secondary">No ingredients are registered.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="card mb-4" aria-labelledby="shortages-heading">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0" id="shortages-heading">Low-stock shortages and supplier contacts</h2>
+        </div>
+        {% if low_stock %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Ingredient</th><th>Available</th><th>Reorder level</th><th>Supplier</th><th>Phone</th><th>Email</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in low_stock %}
+                            <tr class="table-warning">
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.quantity }} {{ item.unit }}</td>
+                                <td>{{ item.reorder_level }} {{ item.unit }}</td>
+                                <td>{{ item.supplier_name or "No supplier assigned" }}</td>
+                                <td>{{ item.supplier_phone or "—" }}</td>
+                                <td>{{ item.supplier_email or "—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body"><p class="text-success mb-0">No low-stock ingredients.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="unavailable-heading">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0" id="unavailable-heading">Currently unavailable menu items</h2>
+        </div>
+        {% if unavailable_menu_items %}
+            <ul class="list-group list-group-flush">
+                {% for item in unavailable_menu_items %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.name }}</span><span class="text-secondary">ID {{ item.id }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="card-body"><p class="text-success mb-0">All menu items are currently available.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

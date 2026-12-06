@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Order placed | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <div class="mb-4">
+        <span class="badge text-bg-success mb-2">Order placed</span>
+        <h1 class="h2 mb-1">Bill for Order #{{ bill.order_id }}</h1>
+        <p class="text-secondary mb-0">{{ restaurant.name }}</p>
+    </div>
+    <div class="card bill-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr><th>Item</th><th>Quantity</th><th>Unit price</th><th class="text-end">Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(item.unit_price * item.quantity) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <dl class="bill-totals ms-auto">
+                <div><dt>Subtotal</dt><dd>₹{{ "%.2f"|format(bill.subtotal) }}</dd></div>
+                <div><dt>GST (5%)</dt><dd>₹{{ "%.2f"|format(bill.gst) }}</dd></div>
+                <div><dt>Discount</dt><dd>− ₹{{ "%.2f"|format(bill.discount) }}</dd></div>
+                <div class="bill-total"><dt>Total</dt><dd>₹{{ "%.2f"|format(bill.total) }}</dd></div>
+            </dl>
+        </div>
+    </div>
+    <a class="btn btn-success mt-3" href="{{ url_for('place_order') }}">Place another order</a>
+{% endblock %}

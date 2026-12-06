@@ -146,6 +146,39 @@ def test_cancel_only_allows_latest_placed_order(order_setup, capsys) -> None:
     assert manager.cancel_order(newer["order_id"])
 
 
+def test_cancel_placed_order_can_cancel_any_placed_order(order_setup, capsys) -> None:
+    connection, manager, restaurant_id, customer_id, ingredient_id, menu_item_id = order_setup
+    older = manager.place_order(customer_id, restaurant_id, {menu_item_id: 1})
+    newer = manager.place_order(customer_id, restaurant_id, {menu_item_id: 1})
+    capsys.readouterr()
+
+    assert manager.cancel_placed_order(older["order_id"])
+    assert get_order(connection, older["order_id"])["status"] == "Cancelled"
+    assert connection.execute(
+        "SELECT quantity FROM ingredients WHERE id = ?", (ingredient_id,)
+    ).fetchone()[0] == pytest.approx(4.5)
+    assert manager.undo_stack == [newer["order_id"]]
+
+    assert manager.cancel_placed_order(newer["order_id"])
+    assert connection.execute(
+        "SELECT quantity FROM ingredients WHERE id = ?", (ingredient_id,)
+    ).fetchone()[0] == pytest.approx(5)
+    assert manager.undo_stack == []
+
+
+def test_cancel_placed_order_rejects_non_placed_order(order_setup, capsys) -> None:
+    connection, manager, restaurant_id, customer_id, ingredient_id, menu_item_id = order_setup
+    bill = manager.place_order(customer_id, restaurant_id, {menu_item_id: 1})
+    capsys.readouterr()
+    manager.update_status(bill["order_id"], "Preparing")
+
+    with pytest.raises(InvalidOrderError, match="Only a placed order"):
+        manager.cancel_placed_order(bill["order_id"])
+    assert connection.execute(
+        "SELECT quantity FROM ingredients WHERE id = ?", (ingredient_id,)
+    ).fetchone()[0] == pytest.approx(4.5)
+
+
 def test_discount_is_applied_after_gst(order_setup, capsys) -> None:
     _, manager, restaurant_id, customer_id, _, menu_item_id = order_setup
     bill = manager.place_order(

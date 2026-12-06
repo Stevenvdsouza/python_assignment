@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <div class="text-center py-5">
+        <p class="display-1 fw-bold text-success">404</p>
+        <h1 class="h3">Page not found</h1>
+        <p class="text-secondary">The page you requested does not exist.</p>
+        <a class="btn btn-success" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </div>
+{% endblock %}

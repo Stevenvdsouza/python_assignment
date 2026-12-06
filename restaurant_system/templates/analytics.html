@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <h1 class="h2 mb-1">Analytics</h1>
+    <p class="text-secondary mb-4">Review, sales, product, and service patterns.</p>
+
+    <section class="row g-3 mb-4" aria-label="Analytics charts">
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Average rating by restaurant</h2><canvas id="ratings-chart"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Monthly review trend</h2><canvas id="monthly-chart"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Best-selling items</h2><canvas id="best-sellers-chart"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Orders by peak hour</h2><canvas id="peak-hours-chart"></canvas></div></div></div>
+    </section>
+
+    {% for title, table in tables.items() %}
+        <section class="card mb-4">
+            <div class="card-header bg-white py-3"><h2 class="h5 mb-0">{{ title }}</h2></div>
+            {% if table %}
+                <div class="table-responsive">{{ table|safe }}</div>
+            {% else %}
+                <div class="card-body"><p class="mb-0 text-secondary">No data available.</p></div>
+            {% endif %}
+        </section>
+    {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const chartData = {{ chart_data|tojson }};
+        const makeChart = (canvasId, label, data, type = "bar") => {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            new Chart(canvas, {
+                type,
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label,
+                        data: data.values,
+                        backgroundColor: "rgba(25, 135, 84, 0.55)",
+                        borderColor: "rgb(25, 135, 84)",
+                        borderWidth: 2,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        };
+        makeChart("ratings-chart", "Average rating (out of 5)", chartData.ratings);
+        makeChart("monthly-chart", "Reviews", chartData.monthly, "line");
+        makeChart("best-sellers-chart", "Quantity sold", chartData.best_sellers);
+        makeChart("peak-hours-chart", "Orders", chartData.peak_hours);
+    </script>
+{% endblock %}

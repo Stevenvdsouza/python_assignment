@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Recipes | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <h1 class="h2 mb-1">Recipes</h1>
+    <p class="text-secondary mb-4">Recipe quantities are deducted from inventory when an order is placed.</p>
+
+    <section class="card mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Add recipe ingredient</h2></div>
+        <div class="card-body">
+            <form class="row g-3 align-items-end" method="post" action="{{ url_for('create_recipe') }}">
+                <div class="col-md-4">
+                    <label class="form-label" for="menu-item-id">Menu item</label>
+                    <select class="form-select" id="menu-item-id" name="menu_item_id" required>
+                        <option value="">Choose a dish</option>
+                        {% for item in menu_items %}
+                            <option value="{{ item.id }}">{{ item.name }} (ID {{ item.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="ingredient-id">Ingredient</label>
+                    <select class="form-select" id="ingredient-id" name="ingredient_id" required>
+                        <option value="">Choose an ingredient</option>
+                        {% for ingredient in ingredients %}
+                            <option value="{{ ingredient.id }}">{{ ingredient.name }} ({{ ingredient.unit }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="recipe-quantity">Quantity per serving</label>
+                    <input class="form-control" id="recipe-quantity" name="quantity" type="number" min="0.001" step="any" required>
+                </div>
+                <div class="col-md-2"><button class="btn btn-success w-100" type="submit">Add recipe</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Current recipe rows</h2></div>
+        {% if recipes %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Menu item</th><th>Ingredient</th><th>Quantity per serving</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        {% for recipe in recipes %}
+                            <tr>
+                                <td>{{ recipe.menu_item_name }}</td>
+                                <td>{{ recipe.ingredient_name }}</td>
+                                <td>
+                                    <form class="d-flex gap-2" method="post"
+                                          action="{{ url_for('edit_recipe', menu_item_id=recipe.menu_item_id, ingredient_id=recipe.ingredient_id) }}">
+                                        <input class="form-control form-control-sm quantity-input"
+                                               name="quantity" type="number" min="0.001" step="any"
+                                               value="{{ recipe.quantity }}" required>
+                                        <span class="align-self-center">{{ recipe.unit }}</span>
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form method="post"
+                                          action="{{ url_for('delete_recipe', menu_item_id=recipe.menu_item_id, ingredient_id=recipe.ingredient_id) }}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body"><p class="mb-0 text-secondary">No recipe rows have been added.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Reviews | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <h1 class="h2 mb-1">Customer reviews</h1>
+    <p class="text-secondary mb-4">Preview extracted details before saving a review.</p>
+
+    <section class="card mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Add a review</h2></div>
+        <div class="card-body">
+            {% if errors %}
+                <div class="alert alert-danger" role="alert">
+                    <ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                </div>
+            {% endif %}
+            <form method="post" action="{{ url_for('reviews_page') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="review-restaurant">Restaurant</label>
+                        <select class="form-select" id="review-restaurant" name="restaurant_id" required>
+                            <option value="">Choose a restaurant</option>
+                            {% for restaurant in restaurants %}
+                                <option value="{{ restaurant.id }}"
+                                    {% if form_values.get('restaurant_id', '')|string == restaurant.id|string %}selected{% endif %}>
+                                    {{ restaurant.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="review-customer">Customer</label>
+                        <select class="form-select" id="review-customer" name="customer_id" required>
+                            <option value="">Choose a customer</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.id }}"
+                                    {% if form_values.get('customer_id', '')|string == customer.id|string %}selected{% endif %}>
+                                    {{ customer.name }} ({{ customer.phone }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="review-feedback">Review text</label>
+                        <textarea class="form-control" id="review-feedback" name="feedback"
+                                  rows="4" required>{{ form_values.get('feedback', '') }}</textarea>
+                        <div class="form-text">Include a rating such as 4/5 or 4 stars.</div>
+                    </div>
+                    <div class="col-12"><button class="btn btn-success" type="submit" name="action" value="preview">Preview extraction</button></div>
+                </div>
+            </form>
+
+            {% if preview %}
+                <div class="alert alert-info mt-4 mb-0">
+                    <h3 class="h6">Extracted details</h3>
+                    <dl class="row mb-3">
+                        <dt class="col-sm-3">Rating</dt><dd class="col-sm-9">{{ preview.rating }}/5</dd>
+                        <dt class="col-sm-3">Food items</dt>
+                        <dd class="col-sm-9">{{ preview.food_items|join(", ") if preview.food_items else "None detected" }}</dd>
+                        <dt class="col-sm-3">Complaint keywords</dt>
+                        <dd class="col-sm-9">{{ preview.complaints|join(", ") if preview.complaints else "None detected" }}</dd>
+                    </dl>
+                    <form method="post" action="{{ url_for('reviews_page') }}">
+                        <input type="hidden" name="restaurant_id" value="{{ preview.restaurant_id }}">
+                        <input type="hidden" name="customer_id" value="{{ preview.customer_id }}">
+                        <input type="hidden" name="feedback" value="{{ preview.feedback }}">
+                        <button class="btn btn-primary" type="submit" name="action" value="save">Save review</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Reviews and sentiment</h2></div>
+        {% if reviews %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>ID</th><th>Date</th><th>Rating</th><th>Feedback</th><th>Sentiment</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for review in reviews %}
+                            <tr>
+                                <td>{{ review.id }}</td>
+                                <td>{{ review.created_at }}</td>
+                                <td>{{ review.rating }}/5</td>
+                                <td>{{ review.feedback }}</td>
+                                <td><span class="badge text-bg-{% if review.sentiment == 'positive' %}success{% elif review.sentiment == 'negative' %}danger{% else %}secondary{% endif %}">{{ review.sentiment }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body"><p class="mb-0 text-secondary">No reviews have been added.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

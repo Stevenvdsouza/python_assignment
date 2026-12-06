@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} bill | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <section class="card bill-card">
+        <div class="card-header bg-white py-3">
+            <h1 class="h3 mb-1">Bill for Order #{{ order.id }}</h1>
+            <p class="text-secondary mb-0">Status: {{ order.status }}</p>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for line in lines %}
+                            <tr>
+                                <td>{{ line.menu_item_name }}</td>
+                                <td>{{ line.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(line.unit_price) }}</td>
+                                <td>₹{{ "%.2f"|format(line.unit_price * line.quantity) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <dl class="bill-totals ms-auto">
+                <div><dt>Subtotal</dt><dd>₹{{ "%.2f"|format(bill.subtotal) }}</dd></div>
+                <div><dt>GST (5%)</dt><dd>₹{{ "%.2f"|format(bill.gst) }}</dd></div>
+                <div><dt>Discount</dt><dd>₹{{ "%.2f"|format(bill.discount) }}</dd></div>
+                <div class="bill-total"><dt>Total</dt><dd>₹{{ "%.2f"|format(bill.total) }}</dd></div>
+            </dl>
+            <a class="btn btn-outline-secondary" href="{{ url_for('orders_page') }}">Back to orders</a>
+        </div>
+    </section>
+{% endblock %}

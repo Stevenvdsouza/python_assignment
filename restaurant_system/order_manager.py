@@ -179,6 +179,27 @@ class OrderManager:
         self.undo_stack.pop()
         return True
 
+    def cancel_placed_order(self, order_id: int) -> bool:
+        """Cancel any placed order and restore its recipe ingredient stock."""
+        order = database.get_order(self.connection, order_id)
+        if order is None or order["status"] != "Placed":
+            raise InvalidOrderError("Only a placed order can be cancelled")
+
+        stock_to_restore = self._get_order_stock_requirements(order_id)
+        with self.connection:
+            for ingredient_id, quantity in stock_to_restore.items():
+                self.connection.execute(
+                    "UPDATE ingredients SET quantity = quantity + ? WHERE id = ?",
+                    (quantity, ingredient_id),
+                )
+            if not database.update_order(self.connection, order_id, status="Cancelled"):
+                raise InvalidOrderError(f"Order {order_id} does not exist")
+            refresh_menu_availability(self.connection)
+
+        if order_id in self.undo_stack:
+            self.undo_stack.remove(order_id)
+        return True
+
     def next_order(self) -> dict | None:
         """Dequeue the next active order, preferring priority by lowest level."""
         while self.priority_order_queue or self.normal_order_queue:

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Restaurant Safety System{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Reports</h1>
+            <p class="text-secondary mb-0">Sales, inventory, and customer feedback.</p>
+        </div>
+        <form method="post" action="{{ url_for('reports_page') }}">
+            <button class="btn btn-outline-success" type="submit" name="action" value="sample_orders">Add sample orders</button>
+        </form>
+    </div>
+
+    {% for name, title in [("sales", "Restaurant-wise sales"), ("inventory", "Inventory and supplier shortages"), ("customer_feedback", "Customer feedback")] %}
+        <section class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 class="h5 mb-0">{{ title }}</h2>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_report', report_name=name, file_type='csv') }}">Download CSV</a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_report', report_name=name, file_type='xlsx') }}">Download Excel</a>
+                </div>
+            </div>
+            {% if report_tables[name] %}
+                <div class="table-responsive">{{ report_tables[name]|safe }}</div>
+            {% else %}
+                <div class="card-body"><p class="mb-0 text-secondary">No data available.</p></div>
+            {% endif %}
+        </section>
+    {% endfor %}
+{% endblock %}

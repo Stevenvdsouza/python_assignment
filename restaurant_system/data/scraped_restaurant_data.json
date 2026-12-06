@@ -1,0 +1,40 @@
+{
+  "restaurant": {
+    "name": "Spice Garden Family Kitchen",
+    "address": "24 Residency Road, Bengaluru, Karnataka 560025",
+    "phone": "Phone: +91 98765 43210",
+    "email": "Email: hello@spicegarden.example",
+    "hours": "Open daily, 11:00 AM - 10:30 PM"
+  },
+  "menu": [
+    {
+      "name": "Paneer Tikka",
+      "description": "Char-grilled paneer with mint chutney",
+      "price": "280"
+    },
+    {
+      "name": "Vegetable Biryani",
+      "description": "Fragrant basmati rice with seasonal vegetables",
+      "price": "240"
+    },
+    {
+      "name": "Masala Dosa",
+      "description": "Crisp rice crepe with spiced potato filling",
+      "price": "180"
+    },
+    {
+      "name": "Mango Lassi",
+      "description": "Chilled yogurt drink blended with mango",
+      "price": "130"
+    }
+  ],
+  "food_safety_guidelines": [
+    "Wash hands thoroughly before preparing or serving food.",
+    "Keep raw ingredients separate from cooked food.",
+    "Store chilled ingredients at or below 5 degrees Celsius.",
+    "Cook food thoroughly and serve it hot.",
+    "Clean and sanitize food-contact surfaces between tasks."
+  ],
+  "source": "local fallback: sample_restaurant.html",
+  "message": "No URL supplied; used the local sample."
+}
